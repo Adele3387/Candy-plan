@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>🍭 糖果计划</title> <!-- 初始标题，随后会被JavaScript动态更新 -->
+    <style>
+        /* ---------- 可爱风格全局 ---------- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #fee9f0 0%, #ffe7f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #4a3842;
+            position: relative;
+        }
+
+        /* 可编辑标题区 */
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .editable-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #c15b7a;
+            text-shadow: 4px 4px 0 #ffd9e2;
+            letter-spacing: 2px;
+            background: rgba(255,255,240,0.5);
+            padding: 10px 30px;
+            border-radius: 80px;
+            border: 3px dashed #ffb9cb;
+            outline: none;
+            cursor: text;
+            min-width: 300px;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .editable-title:hover {
+            background: rgba(255,240,245,0.8);
+            border-color: #ff8da8;
+        }
+
+        /* 全年总进度按钮 - 高度减半 */
+        .year-progress-button {
+            background: #ffe2eb;
+            border-radius: 60px;
+            padding: 4px 20px;
+            margin: 15px auto 10px auto;
+            width: 80%;
+            box-shadow: 0 8px 0 #c9899f;
+            border: 3px solid white;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #8f4e5c;
+            cursor: default;
+            transition: 0.1s;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+            letter-spacing: 2px;
+            line-height: 1.4;
+        }
+        .year-progress-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 0 #c9899f;
+        }
+
+        /* 阶段跳转按钮栏 */
+        .phase-jump-bar {
+            background: rgba(255, 250, 240, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 15px 20px;
+            margin: 10px 0 20px 0;
+            box-shadow: 0 10px 20px #fad0d9;
+            border: 3px solid #fff0f0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .phase-jump-btn {
+            background: #fbc4cf;
+            border: 2px solid white;
+            color: #5b3e4a;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 8px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b28b99;
+            transition: 0.1s;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+        }
+        .phase-jump-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 0 #b28b99;
+        }
+        .phase-jump-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b28b99;
+        }
+        .phase-jump-btn span {
+            font-size: 0.8rem;
+            background: rgba(255,255,255,0.7);
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-top: 3px;
+        }
+
+        /* 设置卡片 */
+        .settings {
+            background: rgba(255, 250, 245, 0.8);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 25px 30px;
+            margin: 20px 0 30px 0;
+            box-shadow: 0 15px 30px rgba(230, 140, 160, 0.2);
+            border: 3px solid #fff0f0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 18px;
+        }
+        .settings label {
+            font-weight: 700;
+            color: #c06881;
+            background: #ffecf0;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 1rem;
+            border: 2px solid #fec6d2;
+        }
+        .settings input[type="date"] {
+            border: 3px solid #fec0ce;
+            border-radius: 50px;
+            padding: 12px 22px;
+            font-size: 1rem;
+            background: white;
+            color: #4d3640;
+            font-weight: 600;
+            outline: none;
+            transition: 0.2s;
+        }
+        .settings input[type="date"]:focus {
+            border-color: #ff8da8;
+            box-shadow: 0 0 0 4px #ffe2ec;
+        }
+        .date-range-hint {
+            background: #ffe2d4;
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-size: 1rem;
+            color: #a5485c;
+            font-weight: 500;
+            border: 2px solid #ffbb9a;
+            white-space: nowrap;
+        }
+        .settings button {
+            background: #faa7b9;
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #cb7992;
+            transition: 0.1s ease;
+            border: 2px solid #ffe1ea;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .settings button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #cb7992;
+            background: #ff95af;
+        }
+        .settings button:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #cb7992;
+        }
+        .description-area {
+            width: 100%;
+            background: #fff4e5;
+            padding: 12px 22px;
+            border-radius: 50px;
+            color: #8f5a68;
+            font-weight: 500;
+            border: 2px solid #ffd4c2;
+            font-size: 1rem;
+        }
+        .editable-desc {
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            color: #8f5a68;
+            font-weight: 500;
+            padding: 0;
+            min-width: 200px;
+            width: 100%;
+            border-bottom: 2px dashed #fca5b5;
+        }
+
+        /* 阶段卡片区 */
+        .phases {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+        .phase-card {
+            background: rgba(255, 245, 240, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 50px;
+            padding: 22px 28px;
+            box-shadow: 0 20px 30px #f7cad5;
+            border: 3px solid #fff0f0;
+            transition: 0.2s;
+            scroll-margin-top: 30px;
+        }
+        .phase-card:hover {
+            background: rgba(255, 235, 230, 0.9);
+            border-color: #ffc1cf;
+        }
+        .phase-card h3 {
+            margin: 0 0 15px 0;
+            color: #c25674;
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 4px dashed #ffb9cb;
+            padding-bottom: 12px;
+        }
+        .phase-card h3:before {
+            content: "📅";
+            font-size: 2rem;
+        }
+
+        /* 计划卡片 */
+        .plan {
+            background: #ffffffd9;
+            border-radius: 40px;
+            padding: 18px 22px 18px 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 0 #e4b5c1;
+            border: 2px solid #ffe0e8;
+        }
+        .plan:last-child {
+            margin-bottom: 5px;
+        }
+        .plan-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .plan-name {
+            flex: 1;
+            padding: 12px 22px;
+            border: 3px solid #fecbd6;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: white;
+            color: #5b3e47;
+            transition: 0.2s;
+            min-width: 200px;
+        }
+        .plan-name:focus {
+            border-color: #fe9bb3;
+            outline: none;
+            box-shadow: 0 0 0 5px #ffe2ed;
+        }
+        .delete-plan-btn {
+            background: #ffa7a7;
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #b95f65;
+            transition: 0.1s;
+            border: 2px solid #ffcece;
+        }
+        .delete-plan-btn:hover {
+            background: #ff8383;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #b95f65;
+        }
+        .delete-plan-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #b95f65;
+        }
+
+        /* 横向格子布局 */
+        .plan-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .daily-grid {
+            display: flex;
+            gap: 8px;
+            flex: 1 1 auto;
+            min-width: 300px;
+        }
+        .day-cell {
+            flex: 1 1 0px;
+            height: 52px;
+            background-color: #f4d3db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: #402e36;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 6px 0 #b28b99, 0 8px 10px rgba(0,0,0,0.1);
+            border: 2px solid #ffeef2;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            text-shadow: 1px 1px 0 white;
+            background: linear-gradient(to right, #ffb6c1 0%, #f4d3db 0%);
+        }
+        .day-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #b28b99, 0 10px 14px rgba(0,0,0,0.1);
+        }
+        .day-cell:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b28b99, 0 5px 8px rgba(0,0,0,0.1);
+        }
+
+        .summary-cell {
+            width: 100px;
+            height: 52px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+            border-radius: 20px;
+            margin-left: auto;
+            box-shadow: 0 6px 0 #8f7a86, 0 8px 12px rgba(0,0,0,0.1);
+            border: 2px solid #fffbee;
+            transition: 0.1s;
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background: linear-gradient(to right, #ffb6c1 0%, #e3c9d1 0%);
+        }
+
+        @media (max-width: 700px) {
+            .plan-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .summary-cell {
+                margin-left: 0;
+                width: 100%;
+                height: 48px;
+            }
+            .daily-grid {
+                min-width: auto;
+            }
+            .day-cell {
+                min-width: 38px;
+            }
+            .date-range-hint {
+                white-space: normal;
+            }
+        }
+
+        .add-plan-btn {
+            background: #94d7c1;
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #579e89;
+            margin-top: 8px;
+            border: 2px solid #d0ffe7;
+        }
+        .add-plan-btn:hover {
+            background: #7bc9af;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #579e89;
+        }
+        .add-plan-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #579e89;
+        }
+
+        .empty {
+            color: #aa7d8a;
+            font-style: italic;
+            padding: 15px;
+            background: #fff2f2;
+            border-radius: 40px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        .limit-note {
+            color: #f7a072;
+            font-weight: 600;
+            margin-top: 8px;
+            background: #fff1d6;
+            padding: 8px 18px;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        /* 回顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #f9b8c9;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            text-shadow: 2px 2px 0 #b28b99;
+            box-shadow: 0 8px 0 #b28b99, 0 10px 15px rgba(0,0,0,0.2);
+            border: 3px solid white;
+            cursor: pointer;
+            transition: 0.1s;
+            z-index: 999;
+        }
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 0 #b28b99, 0 15px 20px rgba(0,0,0,0.2);
+        }
+        .back-to-top:active {
+            transform: translateY(5px);
+            box-shadow: 0 4px 0 #b28b99, 0 8px 12px rgba(0,0,0,0.2);
+        }
+
+        /* 自定义模态框 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-card {
+            background: #fff9fb;
+            border-radius: 60px;
+            padding: 30px 35px;
+            box-shadow: 0 20px 0 #cfa5b3, 0 25px 30px rgba(0,0,0,0.2);
+            border: 4px solid white;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        .modal-card h3 {
+            color: #b55372;
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        .modal-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.3rem;
+            border: 4px solid #ffc1cf;
+            border-radius: 50px;
+            margin: 15px 0;
+            background: white;
+            color: #4d3640;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+        }
+        .modal-input:focus {
+            border-color: #ff8da8;
+            box-shadow: 0 0 0 5px #ffe2ec;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .modal-btn {
+            background: #faa7b9;
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #cb7992;
+            transition: 0.1s;
+            border: 2px solid #ffe1ea;
+            flex: 1;
+        }
+        .modal-btn.cancel {
+            background: #d9b4b4;
+            box-shadow: 0 5px 0 #9e7a7a;
+        }
+        .modal-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #cb7992;
+        }
+        .modal-btn.cancel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #9e7a7a;
+        }
+        .modal-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #cb7992;
+        }
+
+        #importFile {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 可编辑标题 -->
+    <div class="title-container">
+        <div class="editable-title" id="editableTitle" contenteditable="true">🍭 糖果计划</div>
+    </div>
+
+    <div id="app">
+        <!-- 动态内容 -->
+    </div>
+
+    <!-- 回顶部按钮 -->
+    <div class="back-to-top" id="backToTop" title="回到顶部">⬆️</div>
+
+    <!-- 自定义模态框 -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-card">
+            <h3 id="modalTitle">输入内容</h3>
+            <input type="text" class="modal-input" id="modalInput" placeholder="">
+            <div class="modal-buttons">
+                <button class="modal-btn" id="modalConfirm">确定</button>
+                <button class="modal-btn cancel" id="modalCancel">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importFile" accept=".json,application/json">
+
+    <script>
+        // ---------- 柔和糖果色板 ----------
+        const softColors = [
+            '#FFB3BA', '#FFDAC1', '#E2F0CB', '#B5EAD7', '#C7CEEA',
+            '#F9D6E0', '#FEEFC0', '#D4E2D4', '#FBC8D5', '#C9E4DE'
+        ];
+
+        // ---------- 数据定义 ----------
+        const today = new Date();
+        const defaultStartDate = today.toISOString().split('T')[0];
+
+        // 默认说明文字（可编辑部分）
+        const defaultDesc = '✨ 一年共36个阶段，每个阶段10天，一年的最后 5/6 天复盘、计划或休息调整';
+
+        let appData = JSON.parse(localStorage.getItem('candyPlan_v6')) || {
+            startDate: defaultStartDate,
+            customTitle: '🍭 糖果计划',
+            customDescription: defaultDesc,
+            phases: {}
+        };
+
+        // 模态框状态管理
+        let modalResolve = null;
+        let modalInput = document.getElementById('modalInput');
+        let modalOverlay = document.getElementById('modalOverlay');
+        let modalTitle = document.getElementById('modalTitle');
+        let modalConfirm = document.getElementById('modalConfirm');
+        let modalCancel = document.getElementById('modalCancel');
+
+        // 显示模态框，返回 Promise
+        function showModal(options) {
+            return new Promise((resolve) => {
+                modalTitle.innerText = options.title || '输入';
+                modalInput.value = options.defaultValue || '';
+                modalInput.placeholder = options.placeholder || '';
+                if (options.mode === 'number') {
+                    modalInput.type = 'number';
+                    modalInput.min = options.min !== undefined ? options.min : '';
+                    modalInput.max = options.max !== undefined ? options.max : '';
+                    modalInput.step = options.step || '1';
+                } else {
+                    modalInput.type = 'text';
+                }
+                modalOverlay.style.display = 'flex';
+                modalInput.focus();
+
+                const onConfirm = () => {
+                    const value = modalInput.value;
+                    modalOverlay.style.display = 'none';
+                    cleanup();
+                    resolve(value);
+                };
+                const onCancel = () => {
+                    modalOverlay.style.display = 'none';
+                    cleanup();
+                    resolve(null);
+                };
+                const onKeyDown = (e) => {
+                    if (e.key === 'Enter') onConfirm();
+                    if (e.key === 'Escape') onCancel();
+                };
+
+                const cleanup = () => {
+                    modalConfirm.removeEventListener('click', onConfirm);
+                    modalCancel.removeEventListener('click', onCancel);
+                    document.removeEventListener('keydown', onKeyDown);
+                };
+
+                modalConfirm.addEventListener('click', onConfirm);
+                modalCancel.addEventListener('click', onCancel);
+                document.addEventListener('keydown', onKeyDown);
+            });
+        }
+
+        function ensurePlanColors() {
+            let changed = false;
+            for (const phaseKey in appData.phases) {
+                const phase = appData.phases[phaseKey];
+                if (phase.plans) {
+                    phase.plans.forEach((plan, idx) => {
+                        if (!plan.color) {
+                            plan.color = softColors[idx % softColors.length];
+                            changed = true;
+                        }
+                    });
+                }
+            }
+            if (changed) saveData();
+        }
+        ensurePlanColors();
+
+        function saveData() {
+            localStorage.setItem('candyPlan_v6', JSON.stringify(appData));
+        }
+
+        function getDaysInYear(year) {
+            return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365;
+        }
+
+        // 生成全年日期范围（开始日 ~ 结束日）
+        function getFullYearRange(startDateStr) {
+            const start = new Date(startDateStr);
+            const year = start.getFullYear();
+            const totalDays = getDaysInYear(year);
+            const endDate = new Date(start);
+            endDate.setDate(start.getDate() + totalDays - 1);
+            return {
+                start: start.toISOString().split('T')[0],
+                end: endDate.toISOString().split('T')[0]
+            };
+        }
+
+        function generatePhaseInfo(startDateStr) {
+            const start = new Date(startDateStr);
+            const year = start.getFullYear();
+            const totalDays = getDaysInYear(year);
+            const phases = [];
+            for (let i = 1; i <= 36; i++) {
+                const phaseStart = new Date(start);
+                phaseStart.setDate(start.getDate() + (i-1)*10);
+                const phaseEnd = new Date(start);
+                phaseEnd.setDate(start.getDate() + i*10 - 1);
+                phases.push({
+                    index: i,
+                    start: phaseStart.toISOString().split('T')[0],
+                    end: phaseEnd.toISOString().split('T')[0],
+                });
+            }
+            const reviewStart = new Date(start);
+            reviewStart.setDate(start.getDate() + 360);
+            const reviewEnd = new Date(start);
+            reviewEnd.setDate(start.getDate() + totalDays - 1);
+            const reviewDays = totalDays - 360;
+            return { phases, reviewStart: reviewStart.toISOString().split('T')[0], reviewEnd: reviewEnd.toISOString().split('T')[0], reviewDays };
+        }
+
+        // 计算年度总进度
+        function calculateYearlyProgress() {
+            let totalProgress = 0;
+            let totalDaysCount = 0;
+            for (let phaseKey in appData.phases) {
+                const phase = appData.phases[phaseKey];
+                if (phase.plans) {
+                    phase.plans.forEach(plan => {
+                        plan.daily.forEach(val => {
+                            totalProgress += val;
+                            totalDaysCount++;
+                        });
+                    });
+                }
+            }
+            if (totalDaysCount === 0) return 0;
+            return Math.round(totalProgress / totalDaysCount);
+        }
+
+        // 计算单个阶段进度
+        function calculatePhaseProgress(phaseIndex) {
+            const phaseData = appData.phases[phaseIndex];
+            if (!phaseData || !phaseData.plans || phaseData.plans.length === 0) return 0;
+            let sum = 0;
+            let count = 0;
+            phaseData.plans.forEach(plan => {
+                plan.daily.forEach(val => {
+                    sum += val;
+                    count++;
+                });
+            });
+            if (count === 0) return 0;
+            return Math.round(sum / count);
+        }
+
+        // 导出Excel
+        function exportToExcel() {
+            const phaseInfo = generatePhaseInfo(appData.startDate);
+            const rows = [];
+            const header = ['阶段', '计划名称', ...Array.from({length:10}, (_,i)=>`第${i+1}天`), '平均进度(%)'];
+            rows.push(header.join(','));
+
+            for (let i = 1; i <= 36; i++) {
+                const phaseData = appData.phases[i];
+                if (phaseData && phaseData.plans) {
+                    phaseData.plans.forEach(plan => {
+                        const avg = Math.round(plan.daily.reduce((a,b)=>a+b,0)/10);
+                        const row = [i, `"${plan.name}"`, ...plan.daily, avg];
+                        rows.push(row.join(','));
+                    });
+                }
+            }
+
+            const csvContent = rows.join('\n');
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'candy_plan_data.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 导入JSON
+        function importFromJSON(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.startDate && imported.phases !== undefined) {
+                        appData = imported;
+                        if (!appData.customTitle) appData.customTitle = '🍭 糖果计划';
+                        if (!appData.customDescription) appData.customDescription = defaultDesc;
+                        ensurePlanColors();
+                        saveData();
+                        document.getElementById('editableTitle').innerText = appData.customTitle;
+                        document.title = appData.customTitle; // 更新标题
+                        renderApp();
+                        alert('导入成功！');
+                    } else {
+                        alert('文件格式不正确，无法导入。');
+                    }
+                } catch (err) {
+                    alert('解析失败，请选择正确的JSON备份文件。');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // 渲染应用
+        function renderApp() {
+            ensurePlanColors();
+            const appDiv = document.getElementById('app');
+            const phaseInfo = generatePhaseInfo(appData.startDate);
+            const yearlyProgress = calculateYearlyProgress();
+            const fullYearRange = getFullYearRange(appData.startDate);
+
+            // 全年总进度按钮
+            let yearlyButtonHtml = `
+                <div class="year-progress-button" style="background: linear-gradient(to right, #f9a8b8 ${yearlyProgress}%, #ffe2eb ${yearlyProgress}%);">
+                    全年总进度 ${yearlyProgress}%
+                </div>
+            `;
+
+            // 阶段跳转按钮栏
+            let jumpButtonsHtml = '<div class="phase-jump-bar" id="phaseJumpBar">';
+            for (let i = 1; i <= 36; i++) {
+                const progress = calculatePhaseProgress(i);
+                let phaseColor = '#fbc4cf';
+                if (appData.phases[i] && appData.phases[i].plans && appData.phases[i].plans.length > 0) {
+                    phaseColor = appData.phases[i].plans[0].color;
+                }
+                jumpButtonsHtml += `<div class="phase-jump-btn" data-phase="${i}" style="background: linear-gradient(to top, ${phaseColor} ${progress}%, #ffe6ec ${progress}%);">${i}<span>${progress}%</span></div>`;
+            }
+            jumpButtonsHtml += '</div>';
+
+            // 设置栏
+            let settingsHtml = `
+                <div class="settings">
+                    <label>📆 开始日</label>
+                    <input type="date" id="startDateInput" value="${appData.startDate}">
+                    <span class="date-range-hint">(${fullYearRange.start} 至 ${fullYearRange.end})</span>
+                    <button id="updateStartDate">🔄 更新</button>
+                    <button id="exportDataBtn">💾 备份JSON</button>
+                    <button id="exportExcelBtn">📊 Excel</button>
+                    <button id="importDataBtn">📂 导入JSON</button>
+                    <div class="description-area">
+                        <div class="editable-desc" id="editableDesc" contenteditable="true">${appData.customDescription}</div>
+                    </div>
+                </div>
+            `;
+
+            // 阶段卡片
+            let phasesHtml = '<div class="phases" id="phasesContainer">';
+            for (let i = 1; i <= 36; i++) {
+                const phase = phaseInfo.phases[i-1];
+                const phaseData = appData.phases[i] || { plans: [] };
+
+                phasesHtml += `<div class="phase-card" id="phase-${i}" data-phase="${i}">`;
+                phasesHtml += `<h3>阶段 ${i} · ${phase.start} 至 ${phase.end}</h3>`;
+
+                if (phaseData.plans.length === 0) {
+                    phasesHtml += `<p class="empty">✨ 还没有计划，<button class="add-plan-btn" data-phase="${i}">添加第一个计划</button></p>`;
+                } else {
+                    phaseData.plans.forEach((plan, planIndex) => {
+                        const avgProgress = Math.round(plan.daily.reduce((a,b) => a + b, 0) / 10);
+                        phasesHtml += `<div class="plan" data-phase="${i}" data-plan-index="${planIndex}">`;
+                        phasesHtml += `<div class="plan-header">`;
+                        phasesHtml += `<input class="plan-name" value="${plan.name}" placeholder="计划名称" data-phase="${i}" data-plan-index="${planIndex}">`;
+                        phasesHtml += `<button class="delete-plan-btn" data-phase="${i}" data-plan-index="${planIndex}">🗑️ 删除</button>`;
+                        phasesHtml += `</div>`;
+
+                        phasesHtml += `<div class="plan-content">`;
+                        phasesHtml += `<div class="daily-grid">`;
+                        for (let day = 0; day < 10; day++) {
+                            const progress = plan.daily[day];
+                            phasesHtml += `<div class="day-cell" data-phase="${i}" data-plan-index="${planIndex}" data-day="${day}" style="background: linear-gradient(to right, ${plan.color} ${progress}%, #f9e1e7 ${progress}%);">${progress}%</div>`;
+                        }
+                        phasesHtml += `</div>`;
+                        phasesHtml += `<div class="summary-cell" style="background: linear-gradient(to right, ${plan.color} ${avgProgress}%, #e3c9d1 ${avgProgress}%);">⬆️ ${avgProgress}%</div>`;
+                        phasesHtml += `</div>`;
+
+                        phasesHtml += `</div>`;
+                    });
+                    if (phaseData.plans.length < 5) {
+                        phasesHtml += `<button class="add-plan-btn" data-phase="${i}">➕ 添加计划</button>`;
+                    } else {
+                        phasesHtml += `<p class="limit-note">✋ 最多5个计划</p>`;
+                    }
+                }
+                phasesHtml += `</div>`;
+            }
+            phasesHtml += '</div>'; // 结束 phases
+
+            // 组合
+            appDiv.innerHTML = yearlyButtonHtml + jumpButtonsHtml + settingsHtml + phasesHtml;
+
+            // 同步标题和说明
+            document.getElementById('editableTitle').innerText = appData.customTitle;
+            document.title = appData.customTitle; // 更新浏览器标题
+
+            bindEvents();
+        }
+
+        // 事件绑定
+        function bindEvents() {
+            // 标题编辑
+            const titleEl = document.getElementById('editableTitle');
+            titleEl.addEventListener('blur', function() {
+                const newTitle = this.innerText.trim() || '🍭 糖果计划';
+                appData.customTitle = newTitle;
+                document.title = newTitle; // 更新标题
+                saveData();
+            });
+            titleEl.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.blur();
+                }
+            });
+
+            // 说明文字编辑
+            const descEl = document.getElementById('editableDesc');
+            if (descEl) {
+                descEl.addEventListener('blur', function() {
+                    const newDesc = this.innerText.trim() || defaultDesc;
+                    appData.customDescription = newDesc;
+                    saveData();
+                });
+                descEl.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        this.blur();
+                    }
+                });
+            }
+
+            // 更新起始日期
+            document.getElementById('updateStartDate')?.addEventListener('click', function() {
+                const newDate = document.getElementById('startDateInput').value;
+                if (newDate) {
+                    appData.startDate = newDate;
+                    appData.phases = {};
+                    saveData();
+                    renderApp();
+                }
+            });
+
+            // 导出JSON
+            document.getElementById('exportDataBtn')?.addEventListener('click', function() {
+                const dataStr = JSON.stringify(appData, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'candy_plan_backup.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            // 导出Excel
+            document.getElementById('exportExcelBtn')?.addEventListener('click', exportToExcel);
+
+            // 导入JSON
+            document.getElementById('importDataBtn')?.addEventListener('click', function() {
+                document.getElementById('importFile').click();
+            });
+
+            document.getElementById('importFile').onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    importFromJSON(file);
+                }
+                document.getElementById('importFile').value = '';
+            };
+
+            // 修改计划名称
+            document.querySelectorAll('.plan-name').forEach(input => {
+                input.addEventListener('change', function(e) {
+                    const phase = this.dataset.phase;
+                    const planIndex = this.dataset.planIndex;
+                    const newName = this.value.trim() || '未命名';
+                    if (appData.phases[phase] && appData.phases[phase].plans[planIndex]) {
+                        appData.phases[phase].plans[planIndex].name = newName;
+                        saveData();
+                    }
+                });
+            });
+
+            // 点击每日格子（使用自定义模态框）
+            document.querySelectorAll('.day-cell').forEach(cell => {
+                cell.addEventListener('click', async function(e) {
+                    const phase = this.dataset.phase;
+                    const planIndex = this.dataset.planIndex;
+                    const day = this.dataset.day;
+                    const currentProgress = appData.phases[phase].plans[planIndex].daily[day];
+                    
+                    const newProgress = await showModal({
+                        title: '🎯 修改进度',
+                        defaultValue: currentProgress,
+                        placeholder: '输入0-100',
+                        mode: 'number',
+                        min: 0,
+                        max: 100
+                    });
+                    
+                    if (newProgress !== null) {
+                        const val = parseInt(newProgress, 10);
+                        if (!isNaN(val) && val >= 0 && val <= 100) {
+                            appData.phases[phase].plans[planIndex].daily[day] = val;
+                            saveData();
+                            renderApp();
+                        } else {
+                            alert('请输入0-100之间的整数');
+                        }
+                    }
+                });
+            });
+
+            // 添加计划（使用自定义模态框）
+            document.querySelectorAll('.add-plan-btn').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const phase = this.dataset.phase;
+                    if (!appData.phases[phase]) {
+                        appData.phases[phase] = { plans: [] };
+                    }
+                    if (appData.phases[phase].plans.length >= 5) {
+                        alert('每个阶段最多5个计划');
+                        return;
+                    }
+                    
+                    const planName = await showModal({
+                        title: '📝 新计划名称',
+                        defaultValue: '',
+                        placeholder: '例如：跑步',
+                        mode: 'text'
+                    });
+                    
+                    if (planName !== null) {
+                        const newColor = softColors[appData.phases[phase].plans.length % softColors.length];
+                        const newPlan = {
+                            name: planName.trim() || '未命名',
+                            daily: [0,0,0,0,0,0,0,0,0,0],
+                            color: newColor
+                        };
+                        appData.phases[phase].plans.push(newPlan);
+                        saveData();
+                        renderApp();
+                    }
+                });
+            });
+
+            // 删除计划
+            document.querySelectorAll('.delete-plan-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const phase = this.dataset.phase;
+                    const planIndex = this.dataset.planIndex;
+                    if (appData.phases[phase] && appData.phases[phase].plans[planIndex]) {
+                        if (confirm('确定删除该计划吗？')) {
+                            appData.phases[phase].plans.splice(planIndex, 1);
+                            if (appData.phases[phase].plans.length === 0) {
+                                delete appData.phases[phase];
+                            }
+                            saveData();
+                            renderApp();
+                        }
+                    }
+                });
+            });
+
+            // 阶段跳转按钮点击
+            document.querySelectorAll('.phase-jump-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const phase = this.dataset.phase;
+                    const targetCard = document.getElementById(`phase-${phase}`);
+                    if (targetCard) {
+                        targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+
+            // 回顶部按钮
+            document.getElementById('backToTop').addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        // 初始化标题
+        document.getElementById('editableTitle').innerText = appData.customTitle;
+        document.title = appData.customTitle;
+
+        // 启动
+        renderApp();
+    </script>
+</body>
+</html>
